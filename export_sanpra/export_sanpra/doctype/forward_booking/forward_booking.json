@@ -64,7 +64,8 @@
   {
    "fieldname": "booking_id",
    "fieldtype": "Data",
-   "label": "Booking Id"
+   "label": "Booking Id",
+   "unique": 1
   },
   {
    "default": "Today",
@@ -112,6 +113,7 @@
    "options": "Bank"
   },
   {
+   "default": "USD",
    "fieldname": "currency_type",
    "fieldtype": "Link",
    "label": "Currency Type",
@@ -131,7 +133,7 @@
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-11-21 18:00:43.755660",
+ "modified": "2026-11-25 18:15:53.052686",
  "modified_by": "Administrator",
  "module": "Export Sanpra",
  "name": "Forward Booking",

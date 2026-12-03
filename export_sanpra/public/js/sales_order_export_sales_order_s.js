@@ -1,11 +1,27 @@
 frappe.ui.form.on("Sales Order", {
+	onload(frm) {
+		copy_quotation_transaction_date(frm);
+	},
 	refresh(frm) {
+		copy_quotation_transaction_date(frm);
 		update_export_sales_order_button(frm);
 	},
 	after_save(frm) {
 		update_export_sales_order_button(frm);
 	},
 });
+
+async function copy_quotation_transaction_date(frm) {
+	if (!frm.is_new() || !frm.doc.custom_quotation_id || frm.doc.custom_voucher_date1) {
+		return;
+	}
+
+	const r = await frappe.db.get_value("Quotation", frm.doc.custom_quotation_id, "transaction_date");
+	const transaction_date = r && r.message && r.message.transaction_date;
+	if (transaction_date && frm.is_new() && !frm.doc.custom_voucher_date1) {
+		await frm.set_value("custom_voucher_date1", transaction_date);
+	}
+}
 
 async function update_export_sales_order_button(frm) {
 	if (frm.is_new()) {

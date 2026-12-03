@@ -6,7 +6,7 @@ frappe.ui.form.on("Quotation", {
 		update_export_button(frm);
 	}, 
 });
- 
+
 function update_export_button(frm) {
 	if (frm.is_new() || frm.doc.custom_quotation_type_ !== "Global") {
 		frm.remove_custom_button("Export Quotation s");

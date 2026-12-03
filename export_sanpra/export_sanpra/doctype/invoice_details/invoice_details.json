@@ -1,0 +1,98 @@
+{
+ "actions": [],
+ "allow_bulk_edit": 1,
+ "allow_rename": 1,
+ "creation": "2026-11-25 12:16:45.275241",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "invoice_no",
+  "invoice_currancy_rate",
+  "invoice_amt_usd",
+  "received_amt_usd",
+  "column_break_xxdl",
+  "bank_charges_deducted_usd",
+  "invoice_amt_inr",
+  "received_amt_inr",
+  "bank_charges_deducted_inr"
+ ],
+ "fields": [
+  {
+   "fieldname": "invoice_no",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Invoice No",
+   "options": "Sales Invoice"
+  },
+  {
+   "fieldname": "invoice_amt_usd",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "Invoice Pending Amt. USD",
+   "precision": "2"
+  },
+  {
+   "fieldname": "bank_charges_deducted_usd",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "Bank Charges Deducted USD",
+   "precision": "2"
+  },
+  {
+   "fieldname": "bank_charges_deducted_inr",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "Bank Charges Deducted INR",
+   "precision": "2"
+  },
+  {
+   "fieldname": "column_break_xxdl",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fetch_from": "invoice_no.conversion_rate",
+   "fieldname": "invoice_currancy_rate",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "Invoice Currancy Rate",
+   "precision": "2"
+  },
+  {
+   "fieldname": "received_amt_usd",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "Received Amt. USD",
+   "precision": "2"
+  },
+  {
+   "fieldname": "invoice_amt_inr",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "Invoice Amt. INR",
+   "precision": "2"
+  },
+  {
+   "fieldname": "received_amt_inr",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "Received Amt. INR",
+   "precision": "2"
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "istable": 1,
+ "links": [],
+ "modified": "2026-11-28 16:00:55.383986",
+ "modified_by": "saifa@sanpra.co.in",
+ "module": "Export Sanpra",
+ "name": "Invoice Details",
+ "owner": "Administrator",
+ "permissions": [],
+ "row_format": "Dynamic",
+ "rows_threshold_for_grid_search": 20,
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": []
+}

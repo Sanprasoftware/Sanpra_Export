@@ -78,7 +78,7 @@ def get_columns():
         },
         {
             "label": _("Cost Center"),
-            "fieldname": "custom_cost_center",
+            "fieldname": "account_cost_center",
             "fieldtype": "Link",
             "options": "Cost Center",
             "width": 150

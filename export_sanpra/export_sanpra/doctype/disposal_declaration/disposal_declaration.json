@@ -2,15 +2,31 @@
  "actions": [],
  "allow_bulk_edit": 1,
  "allow_rename": 1,
+ "autoname": "naming_series:",
  "creation": "2026-11-21 18:17:02.925950",
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
   "section_break_tdlj",
-  "date",
+  "voucher_date",
+  "inward_remittance_amount",
+  "bill_referance_no",
   "amended_from",
   "column_break_gies",
-  "amount"
+  "naming_series",
+  "amount",
+  "customer_name",
+  "bank_referance_no",
+  "section_break_qbve",
+  "transaction_in_accounts",
+  "section_break_cxjl",
+  "invoice_details",
+  "section_break_dvrr",
+  "total_remitted_amt_inr",
+  "column_break_rcph",
+  "total_received_amt_inr",
+  "column_break_qnta",
+  "currency_rate_diff_inr"
  ],
  "fields": [
   {
@@ -28,31 +44,110 @@
    "search_index": 1
   },
   {
-   "fieldname": "date",
-   "fieldtype": "Date",
-   "label": "Date"
-  },
-  {
    "fieldname": "column_break_gies",
    "fieldtype": "Column Break"
   },
   {
    "fieldname": "amount",
    "fieldtype": "Float",
-   "label": "Amount"
+   "hidden": 1,
+   "label": "Amount",
+   "precision": "2"
+  },
+  {
+   "fieldname": "voucher_date",
+   "fieldtype": "Date",
+   "label": "Voucher Date"
+  },
+  {
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "label": "Voucher Series",
+   "options": "DISDEC./.##\nDD./.FY./.###"
+  },
+  {
+   "fieldname": "inward_remittance_amount",
+   "fieldtype": "Float",
+   "label": "Inward Remittance Amount USD",
+   "precision": "2"
+  },
+  {
+   "fieldname": "customer_name",
+   "fieldtype": "Link",
+   "label": "Customer Name",
+   "options": "Customer"
+  },
+  {
+   "fieldname": "bill_referance_no",
+   "fieldtype": "Data",
+   "label": "Purpose Code/Bill Referance No"
+  },
+  {
+   "fieldname": "bank_referance_no",
+   "fieldtype": "Data",
+   "label": "Bank Referance No"
+  },
+  {
+   "fieldname": "section_break_qbve",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "transaction_in_accounts",
+   "fieldtype": "Table",
+   "label": "Utilised FW Contract Details",
+   "options": "Transaction in Accounts"
+  },
+  {
+   "fieldname": "section_break_cxjl",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "invoice_details",
+   "fieldtype": "Table",
+   "label": "Invoice Details",
+   "options": "Invoice Details"
+  },
+  {
+   "fieldname": "total_remitted_amt_inr",
+   "fieldtype": "Float",
+   "label": "Total Remitted Amt INR"
+  },
+  {
+   "fieldname": "total_received_amt_inr",
+   "fieldtype": "Float",
+   "label": "Total Received Amt. INR"
+  },
+  {
+   "fieldname": "section_break_dvrr",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "column_break_rcph",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "column_break_qnta",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "currency_rate_diff_inr",
+   "fieldtype": "Float",
+   "label": "Currency Rate Diff. INR"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-11-21 18:18:34.003794",
+ "modified": "2026-11-28 15:37:03.816367",
  "modified_by": "Administrator",
  "module": "Export Sanpra",
  "name": "Disposal Declaration",
+ "naming_rule": "By \"Naming Series\" field",
  "owner": "Administrator",
  "permissions": [
   {
+   "cancel": 1,
    "create": 1,
    "delete": 1,
    "email": 1,

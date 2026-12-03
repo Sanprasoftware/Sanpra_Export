@@ -12,6 +12,7 @@
   "status",
   "orgin",
   "type_of_stuffing",
+  "additional_declaration",
   "column_break_swpz",
   "supporting_manufacturer",
   "shipping_marks",
@@ -1092,12 +1093,17 @@
    "fieldname": "shipping_marks",
    "fieldtype": "Small Text",
    "label": "Shipping Marks"
+  },
+  {
+   "fieldname": "additional_declaration",
+   "fieldtype": "Small Text",
+   "label": "Additional Declaration"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-11-03 14:10:07.164608",
+ "modified": "2026-11-30 13:08:58.569721",
  "modified_by": "Administrator",
  "module": "Export Sanpra",
  "name": "Export Sales Invoice s",

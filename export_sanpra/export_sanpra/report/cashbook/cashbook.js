@@ -26,17 +26,7 @@ frappe.query_reports["Cashbook"] = {
             fieldname: "account",
             label: __("Account"),
             fieldtype: "Link",
-            options: "Account",
-
-            get_query: function () {
-                return {
-                    filters: {
-                        account_type: "Cash",
-                        is_group: 0,
-                        disabled: 0
-                    }
-                };
-            }
+            options: "Account"
         },
 
         {

@@ -49,7 +49,7 @@ def search_sales_orders(doctype, txt, searchfield, start, page_len, filters):
 class ForwardBooking(Document):
 	def before_save(self):
 		for row in self.items:
-			row.pending_amount = flt(row.sales_order_amount) - flt(row.booking_amount)
+			row.pending_amount = flt(flt(row.available_amount) - flt(row.booking_amount), 3)
 
 	# def on_submit(self):
 	# 	for row in self.items:
@@ -73,26 +73,21 @@ class ForwardBooking(Document):
 				existing_booking_amount = flt(
 					frappe.db.get_value(
 						"Sales Order", row.sales_order, "custom_forward_booking_amount"
-					)
+					),
+					2,
 				)
-				new_booking_amount = flt(row.booking_amount)
+				new_booking_amount = flt(row.booking_amount, 2)
+				sales_order_total = flt(frappe.db.get_value("Sales Order", row.sales_order, "total"), 2)
+				available_amount = max(sales_order_total - existing_booking_amount, 0)
 
-				if existing_booking_amount > 0 and new_booking_amount > existing_booking_amount:
+				if new_booking_amount > available_amount:
 					frappe.throw(
-						f"Booking Amount for Sales Order {row.sales_order} cannot exceed the already booked amount ({existing_booking_amount})."
+						f"Only {available_amount} is available for Sales Order {row.sales_order}. "
+						f"Already booked: {existing_booking_amount}; requested: {new_booking_amount}."
 					)
 
 				total_booking_amount = existing_booking_amount + new_booking_amount
-				sales_order_total = flt(
-					frappe.db.get_value("Sales Order", row.sales_order, "total")
+				frappe.db.set_value(
+					"Sales Order", row.sales_order, "custom_forward_booking_amount", total_booking_amount
 				)
-
-				if total_booking_amount > sales_order_total:
-					frappe.throw(
-						f"Booking Amount for Sales Order {row.sales_order} cannot exceed the available amount. "
-						f"Already booked amount: {existing_booking_amount}, "
-						f"New booking amount: {new_booking_amount}."
-					)
-
-				frappe.db.set_value("Sales Order",row.sales_order,"custom_forward_booking_amount",total_booking_amount)
 

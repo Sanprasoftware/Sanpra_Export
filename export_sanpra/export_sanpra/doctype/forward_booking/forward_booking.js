@@ -31,6 +31,39 @@ frappe.ui.form.on("Forward Booking", {
     }
 });
 
+frappe.ui.form.on("Forward Booking Child", {
+	available_amount(frm, cdt, cdn) {
+		calculate_pending_amount(cdt, cdn);
+	},
+
+	booking_amount(frm, cdt, cdn) {
+		calculate_pending_amount(cdt, cdn);
+	},
+
+	sales_order(frm, cdt, cdn) {
+		const row = locals[cdt][cdn];
+		if (!row.sales_order) return;
+
+		const sales_order = row.sales_order;
+		frappe.db.get_value("Sales Order", sales_order, ["total", "custom_forward_booking_amount"])
+			.then(({ message }) => {
+				if (locals[cdt][cdn].sales_order !== sales_order) return;
+				const available = flt(message.total) - flt(message.custom_forward_booking_amount);
+				frappe.model.set_value(cdt, cdn, "available_amount", flt(available, 3));
+			});
+	}
+});
+
+function calculate_pending_amount(cdt, cdn) {
+	const row = locals[cdt][cdn];
+	frappe.model.set_value(
+		cdt,
+		cdn,
+		"pending_amount",
+		flt(flt(row.available_amount) - flt(row.booking_amount), 3)
+	);
+}
+
 function calculate_currency_amount(frm) {
     const amount = flt(frm.doc.amount);
     const currency_rate = flt(frm.doc.currency_rate);

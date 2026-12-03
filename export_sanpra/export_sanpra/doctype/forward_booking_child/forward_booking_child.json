@@ -50,7 +50,6 @@
    "precision": "3"
   },
   {
-   "fetch_from": "sales_order.custom_forward_booking_amount",
    "fieldname": "available_amount",
    "fieldtype": "Float",
    "in_list_view": 1,
