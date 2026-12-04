@@ -79,8 +79,9 @@
   },
   {
    "fieldname": "bill_referance_no",
-   "fieldtype": "Data",
-   "label": "Purpose Code/Bill Referance No"
+   "fieldtype": "Select",
+   "label": "Purpose Code/Bill Referance No",
+   "options": "\nP0103-ADVANCE PAYMENT RECEIPT.\nEXPORT PAYMENT \u2013 REF.NO. 37680B0115558426\nP0224-Postal & Courier services by Air\nP0225-Postal & Courier services by Sea\nP0226 -Postal & Courier services by others"
   },
   {
    "fieldname": "bank_referance_no",
@@ -138,8 +139,13 @@
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
- "links": [],
- "modified": "2026-11-28 15:37:03.816367",
+ "links": [
+  {
+   "link_doctype": "Journal Entry",
+   "link_fieldname": "custom_disposal_declaration_id"
+  }
+ ],
+ "modified": "2026-12-04 11:29:04.740879",
  "modified_by": "Administrator",
  "module": "Export Sanpra",
  "name": "Disposal Declaration",

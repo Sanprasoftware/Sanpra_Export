@@ -191,6 +191,7 @@ def _new_je(doc, company, marker, template):
 	je.posting_date = doc.voucher_date
 	je.multi_currency = 1
 	je.custom_cost_center = template.custom_cost_center
+	je.custom_disposal_declaration_id = doc.name
 	je.user_remark = marker
 	return je
 
