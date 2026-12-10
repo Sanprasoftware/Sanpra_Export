@@ -1,171 +1,188 @@
 {
-  "doctype": "DocType",
-  "name": "Forward Contract Utilization",
-  "module": "Export Sanpra",
-  "autoname": "naming_series:",
-  "is_submittable": 1,
-  "track_changes": 1,
-  "field_order": [
-    "naming_series",
-    "company",
-    "forward_contract",
-    "sales_order",
-    "customer",
-    "sales_invoice",
-    "payment_entry",
-    "utilization_date",
-    "currency",
-    "utilized_amount",
-    "forward_rate",
-    "settlement_rate",
-    "company_currency_amount",
-    "reference_exchange_rate",
-    "forex_gain_loss",
-    "remarks",
-    "amended_from"
-  ],
-  "fields": [
-    {
-      "fieldname": "naming_series",
-      "fieldtype": "Select",
-      "options": "FCU-.YYYY.-.#####",
-      "default": "FCU-.YYYY.-.#####",
-      "reqd": 1,
-      "label": "Naming Series"
-    },
-    {
-      "fieldname": "company",
-      "fieldtype": "Link",
-      "options": "Company",
-      "reqd": 1,
-      "label": "Company"
-    },
-    {
-      "fieldname": "forward_contract",
-      "fieldtype": "Link",
-      "options": "Forward Contract",
-      "reqd": 1,
-      "search_index": 1,
-      "label": "Forward Contract"
-    },
-    {
-      "fieldname": "sales_order",
-      "fieldtype": "Link",
-      "options": "Sales Order",
-      "read_only": 1,
-      "search_index": 1,
-      "label": "Sales Order"
-    },
-    {
-      "fieldname": "customer",
-      "fieldtype": "Link",
-      "options": "Customer",
-      "read_only": 1,
-      "search_index": 1,
-      "label": "Customer"
-    },
-    {
-      "fieldname": "sales_invoice",
-      "fieldtype": "Link",
-      "options": "Sales Invoice",
-      "search_index": 1,
-      "label": "Sales Invoice"
-    },
-    {
-      "fieldname": "payment_entry",
-      "fieldtype": "Link",
-      "options": "Payment Entry",
-      "label": "Payment Entry"
-    },
-    {
-      "fieldname": "utilization_date",
-      "fieldtype": "Date",
-      "reqd": 1,
-      "label": "Utilization Date"
-    },
-    {
-      "fieldname": "currency",
-      "fieldtype": "Link",
-      "options": "Currency",
-      "reqd": 1,
-      "label": "Currency"
-    },
-    {
-      "fieldname": "utilized_amount",
-      "fieldtype": "Currency",
-      "options": "currency",
-      "reqd": 1,
-      "label": "Utilized Amount"
-    },
-    {
-      "fieldname": "forward_rate",
-      "fieldtype": "Float",
-      "reqd": 1,
-      "label": "Forward Rate"
-    },
-    {
-      "fieldname": "settlement_rate",
-      "fieldtype": "Float",
-      "label": "Settlement / Realization Rate"
-    },
-    {
-      "fieldname": "company_currency_amount",
-      "fieldtype": "Currency",
-      "read_only": 1,
-      "label": "Amount in Company Currency"
-    },
-    {
-      "fieldname": "reference_exchange_rate",
-      "fieldtype": "Float",
-      "label": "Invoice Reference Exchange Rate"
-    },
-    {
-      "fieldname": "forex_gain_loss",
-      "fieldtype": "Currency",
-      "read_only": 1,
-      "label": "Forex Gain / Loss"
-    },
-    {
-      "fieldname": "remarks",
-      "fieldtype": "Small Text",
-      "label": "Remarks"
-    },
-    {
-      "fieldname": "amended_from",
-      "fieldtype": "Link",
-      "options": "Forward Contract Utilization",
-      "read_only": 1,
-      "no_copy": 1,
-      "label": "Amended From"
-    }
-  ],
-  "permissions": [
-    {
-      "role": "Forex Manager",
-      "read": 1,
-      "write": 1,
-      "create": 1,
-      "submit": 1,
-      "cancel": 1,
-      "amend": 1,
-      "report": 1
-    },
-    {
-      "role": "Accounts Manager",
-      "read": 1,
-      "write": 1,
-      "create": 1,
-      "submit": 1,
-      "cancel": 1,
-      "report": 1
-    },
-    {
-      "role": "Accounts User",
-      "read": 1,
-      "write": 1,
-      "create": 1,
-      "submit": 1,
-      "report": 1
-    }
-  ]
+ "actions": [],
+ "autoname": "naming_series:",
+ "creation": "2026-08-19 15:22:34.008844",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "naming_series",
+  "company",
+  "forward_contract",
+  "sales_order",
+  "customer",
+  "sales_invoice",
+  "payment_entry",
+  "utilization_date",
+  "currency",
+  "utilized_amount",
+  "forward_rate",
+  "settlement_rate",
+  "company_currency_amount",
+  "reference_exchange_rate",
+  "forex_gain_loss",
+  "remarks",
+  "amended_from"
+ ],
+ "fields": [
+  {
+   "default": "FCU-.YYYY.-.#####",
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Naming Series",
+   "options": "FCU-.YYYY.-.#####",
+   "reqd": 1
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1
+  },
+  {
+   "fieldname": "forward_contract",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Forward Contract",
+   "options": "Forward Contract",
+   "reqd": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "sales_order",
+   "fieldtype": "Link",
+   "label": "Sales Order",
+   "options": "Sales Order",
+   "read_only": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "customer",
+   "fieldtype": "Link",
+   "label": "Customer",
+   "options": "Customer",
+   "read_only": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "sales_invoice",
+   "fieldtype": "Link",
+   "label": "Sales Invoice",
+   "options": "Sales Invoice",
+   "search_index": 1
+  },
+  {
+   "fieldname": "payment_entry",
+   "fieldtype": "Link",
+   "label": "Payment Entry",
+   "options": "Payment Entry"
+  },
+  {
+   "fieldname": "utilization_date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Utilization Date",
+   "reqd": 1
+  },
+  {
+   "fieldname": "currency",
+   "fieldtype": "Link",
+   "label": "Currency",
+   "options": "Currency",
+   "reqd": 1
+  },
+  {
+   "fieldname": "utilized_amount",
+   "fieldtype": "Currency",
+   "label": "Utilized Amount",
+   "options": "currency",
+   "reqd": 1
+  },
+  {
+   "fieldname": "forward_rate",
+   "fieldtype": "Float",
+   "label": "Forward Rate",
+   "reqd": 1
+  },
+  {
+   "fieldname": "settlement_rate",
+   "fieldtype": "Float",
+   "label": "Settlement / Realization Rate"
+  },
+  {
+   "fieldname": "company_currency_amount",
+   "fieldtype": "Currency",
+   "label": "Amount in Company Currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "reference_exchange_rate",
+   "fieldtype": "Float",
+   "label": "Invoice Reference Exchange Rate"
+  },
+  {
+   "fieldname": "forex_gain_loss",
+   "fieldtype": "Currency",
+   "label": "Forex Gain / Loss",
+   "read_only": 1
+  },
+  {
+   "fieldname": "remarks",
+   "fieldtype": "Small Text",
+   "label": "Remarks"
+  },
+  {
+   "fieldname": "amended_from",
+   "fieldtype": "Link",
+   "label": "Amended From",
+   "no_copy": 1,
+   "options": "Forward Contract Utilization",
+   "read_only": 1
+  }
+ ],
+ "in_create": 1,
+ "is_submittable": 1,
+ "links": [],
+ "modified": "2026-12-04 16:34:19.783490",
+ "modified_by": "Administrator",
+ "module": "Export Sanpra",
+ "name": "Forward Contract Utilization",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "amend": 1,
+   "cancel": 1,
+   "create": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Forex Manager",
+   "submit": 1,
+   "write": 1
+  },
+  {
+   "cancel": 1,
+   "create": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Accounts Manager",
+   "submit": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Accounts User",
+   "submit": 1,
+   "write": 1
+  }
+ ],
+ "read_only": 1,
+ "row_format": "Dynamic",
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
 }

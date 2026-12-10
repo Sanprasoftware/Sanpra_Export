@@ -1,341 +1,355 @@
 {
-  "doctype": "DocType",
-  "name": "Forward Contract",
-  "module": "Export Sanpra",
-  "autoname": "naming_series:",
-  "is_submittable": 1,
-  "track_changes": 1,
-  "title_field": "contract_number",
-  "search_fields": "contract_number,bank,customer,sales_order",
-  "field_order": [
-    "naming_series",
-    "company",
-    "contract_number",
-    "contract_type",
-    "bank",
-    "bank_account",
-    "booking_date",
-    "maturity_date",
-    "revised_maturity_date",
-    "status",
-    "maturity_status",
-    "currency",
-    "company_currency",
-    "contract_amount",
-    "forward_rate",
-    "contract_value_company_currency",
-    "utilized_amount",
-    "available_amount",
-    "utilization_percentage",
-    "customer",
-    "sales_orders",
-    "sales_order",
-    "sales_order_currency",
-    "sales_order_total",
-    "total_forward_booked_against_sales_order",
-    "unhedged_sales_order_amount",
-    "bank_reference_number",
-    "dealer_name",
-    "remarks",
-    "booking_charge",
-    "bank_charge",
-    "other_charge",
-    "total_charges",
-    "cancellation_amount",
-    "cancellation_charge",
-    "rollover_from",
-    "rollover_to",
-    "amended_from"
-  ],
-  "fields": [
-    {
-      "fieldname": "naming_series",
-      "fieldtype": "Select",
-      "options": "FC-.YYYY.-.#####",
-      "default": "FC-.YYYY.-.#####",
-      "reqd": 1,
-      "label": "Naming Series"
-    },
-    {
-      "fieldname": "company",
-      "fieldtype": "Link",
-      "options": "Company",
-      "reqd": 1,
-      "in_list_view": 1,
-      "label": "Company"
-    },
-    {
-      "fieldname": "contract_number",
-      "fieldtype": "Data",
-      "reqd": 1,
-      "unique": 1,
-      "label": "Contract Number"
-    },
-    {
-      "fieldname": "contract_type",
-      "fieldtype": "Select",
-      "options": "Export\nImport",
-      "default": "Export",
-      "reqd": 1,
-      "label": "Contract Type"
-    },
-    {
-      "fieldname": "bank",
-      "fieldtype": "Link",
-      "options": "Bank",
-      "reqd": 1,
-      "search_index": 1,
-      "label": "Bank"
-    },
-    {
-      "fieldname": "bank_account",
-      "fieldtype": "Link",
-      "options": "Bank Account",
-      "label": "Bank Account"
-    },
-    {
-      "fieldname": "booking_date",
-      "fieldtype": "Date",
-      "reqd": 1,
-      "label": "Booking Date"
-    },
-    {
-      "fieldname": "maturity_date",
-      "fieldtype": "Date",
-      "reqd": 1,
-      "search_index": 1,
-      "label": "Maturity Date"
-    },
-    {
-      "fieldname": "revised_maturity_date",
-      "fieldtype": "Date",
-      "label": "Revised Maturity Date"
-    },
-    {
-      "fieldname": "status",
-      "fieldtype": "Select",
-      "options": "Draft\nOpen\nPartly Utilized\nFully Utilized\nMatured\nClosed\nCancelled",
-      "default": "Draft",
-      "read_only": 1,
-      "allow_on_submit": 1,
-      "search_index": 1,
-      "label": "Status"
-    },
-    {
-      "fieldname": "maturity_status",
-      "fieldtype": "Select",
-      "options": "Active\nDue Soon\nMatured\nExpired With Balance",
-      "read_only": 1,
-      "allow_on_submit": 1,
-      "label": "Maturity Status"
-    },
-    {
-      "fieldname": "currency",
-      "fieldtype": "Link",
-      "options": "Currency",
-      "reqd": 1,
-      "search_index": 1,
-      "label": "Contract Currency"
-    },
-    {
-      "fieldname": "company_currency",
-      "fieldtype": "Link",
-      "options": "Currency",
-      "reqd": 1,
-      "label": "Company Currency"
-    },
-    {
-      "fieldname": "contract_amount",
-      "fieldtype": "Currency",
-      "options": "currency",
-      "reqd": 1,
-      "label": "Contract Amount"
-    },
-    {
-      "fieldname": "forward_rate",
-      "fieldtype": "Float",
-      "reqd": 1,
-      "label": "Forward Rate"
-    },
-    {
-      "fieldname": "contract_value_company_currency",
-      "fieldtype": "Currency",
-      "options": "company_currency",
-      "read_only": 1,
-      "label": "Contract Value (Company Currency)"
-    },
-    {
-      "fieldname": "utilized_amount",
-      "fieldtype": "Currency",
-      "options": "currency",
-      "read_only": 1,
-      "allow_on_submit": 1,
-      "label": "Utilized Amount"
-    },
-    {
-      "fieldname": "available_amount",
-      "fieldtype": "Currency",
-      "options": "currency",
-      "read_only": 1,
-      "allow_on_submit": 1,
-      "label": "Available Contract Amount"
-    },
-    {
-      "fieldname": "utilization_percentage",
-      "fieldtype": "Percent",
-      "read_only": 1,
-      "allow_on_submit": 1,
-      "label": "Utilization Percentage"
-    },
-    {
-      "fieldname": "customer",
-      "fieldtype": "Link",
-      "options": "Customer",
-      "search_index": 1,
-      "label": "Customer"
-    },
-    {
-      "fieldname": "sales_orders",
-      "fieldtype": "Table",
-      "options": "Forward Contract Sales Order",
-      "label": "Sales Orders"
-    },
-    {
-      "fieldname": "sales_order",
-      "fieldtype": "Link",
-      "options": "Sales Order",
-      "search_index": 1,
-      "label": "Sales Order (Legacy)",
-      "read_only": 1,
-      "hidden": 1
-    },
-    {
-      "fieldname": "sales_order_currency",
-      "fieldtype": "Link",
-      "options": "Currency",
-      "read_only": 1,
-      "label": "Sales Order Currency"
-    },
-    {
-      "fieldname": "sales_order_total",
-      "fieldtype": "Currency",
-      "options": "sales_order_currency",
-      "read_only": 1,
-      "label": "Sales Order Total"
-    },
-    {
-      "fieldname": "total_forward_booked_against_sales_order",
-      "fieldtype": "Currency",
-      "options": "currency",
-      "read_only": 1,
-      "label": "Total Forward Booked Against Sales Order"
-    },
-    {
-      "fieldname": "unhedged_sales_order_amount",
-      "fieldtype": "Currency",
-      "options": "currency",
-      "read_only": 1,
-      "label": "Unhedged Sales Order Amount"
-    },
-    {
-      "fieldname": "bank_reference_number",
-      "fieldtype": "Data",
-      "label": "Bank Reference Number"
-    },
-    {
-      "fieldname": "dealer_name",
-      "fieldtype": "Data",
-      "label": "Dealer Name"
-    },
-    {
-      "fieldname": "remarks",
-      "fieldtype": "Small Text",
-      "label": "Remarks"
-    },
-    {
-      "fieldname": "booking_charge",
-      "fieldtype": "Currency",
-      "options": "company_currency",
-      "label": "Booking Charge"
-    },
-    {
-      "fieldname": "bank_charge",
-      "fieldtype": "Currency",
-      "options": "company_currency",
-      "label": "Bank Charge"
-    },
-    {
-      "fieldname": "other_charge",
-      "fieldtype": "Currency",
-      "options": "company_currency",
-      "label": "Other Charge"
-    },
-    {
-      "fieldname": "total_charges",
-      "fieldtype": "Currency",
-      "options": "company_currency",
-      "read_only": 1,
-      "label": "Total Charges"
-    },
-    {
-      "fieldname": "cancellation_amount",
-      "fieldtype": "Currency",
-      "options": "currency",
-      "label": "Cancellation Amount"
-    },
-    {
-      "fieldname": "cancellation_charge",
-      "fieldtype": "Currency",
-      "options": "company_currency",
-      "label": "Cancellation Charge"
-    },
-    {
-      "fieldname": "rollover_from",
-      "fieldtype": "Link",
-      "options": "Forward Contract",
-      "label": "Rollover From"
-    },
-    {
-      "fieldname": "rollover_to",
-      "fieldtype": "Link",
-      "options": "Forward Contract",
-      "read_only": 1,
-      "label": "Rollover To"
-    },
-    {
-      "fieldname": "amended_from",
-      "fieldtype": "Link",
-      "options": "Forward Contract",
-      "read_only": 1,
-      "no_copy": 1,
-      "label": "Amended From"
-    }
-  ],
-  "permissions": [
-    {
-      "role": "Forex Manager",
-      "read": 1,
-      "write": 1,
-      "create": 1,
-      "delete": 1,
-      "submit": 1,
-      "cancel": 1,
-      "amend": 1,
-      "report": 1
-    },
-    {
-      "role": "Accounts Manager",
-      "read": 1,
-      "report": 1
-    },
-    {
-      "role": "Accounts User",
-      "read": 1,
-      "report": 1
-    },
-    {
-      "role": "Sales User",
-      "read": 1
-    }
-  ]
+ "actions": [],
+ "autoname": "naming_series:",
+ "creation": "2026-08-22 10:24:15.477060",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "naming_series",
+  "company",
+  "contract_number",
+  "contract_type",
+  "bank",
+  "bank_account",
+  "booking_date",
+  "maturity_date",
+  "revised_maturity_date",
+  "status",
+  "maturity_status",
+  "currency",
+  "company_currency",
+  "contract_amount",
+  "forward_rate",
+  "contract_value_company_currency",
+  "utilized_amount",
+  "available_amount",
+  "utilization_percentage",
+  "customer",
+  "sales_orders",
+  "sales_order",
+  "sales_order_currency",
+  "sales_order_total",
+  "total_forward_booked_against_sales_order",
+  "unhedged_sales_order_amount",
+  "bank_reference_number",
+  "dealer_name",
+  "remarks",
+  "booking_charge",
+  "bank_charge",
+  "other_charge",
+  "total_charges",
+  "cancellation_amount",
+  "cancellation_charge",
+  "rollover_from",
+  "rollover_to",
+  "amended_from"
+ ],
+ "fields": [
+  {
+   "default": "FC-.YYYY.-.#####",
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "label": "Naming Series",
+   "options": "FC-.YYYY.-.#####",
+   "reqd": 1
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1
+  },
+  {
+   "fieldname": "contract_number",
+   "fieldtype": "Data",
+   "label": "Contract Number",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "default": "Export",
+   "fieldname": "contract_type",
+   "fieldtype": "Select",
+   "label": "Contract Type",
+   "options": "Export\nImport",
+   "reqd": 1
+  },
+  {
+   "fieldname": "bank",
+   "fieldtype": "Link",
+   "label": "Bank",
+   "options": "Bank",
+   "reqd": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "bank_account",
+   "fieldtype": "Link",
+   "label": "Bank Account",
+   "options": "Bank Account"
+  },
+  {
+   "fieldname": "booking_date",
+   "fieldtype": "Date",
+   "label": "Booking Date",
+   "reqd": 1
+  },
+  {
+   "fieldname": "maturity_date",
+   "fieldtype": "Date",
+   "label": "Maturity Date",
+   "reqd": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "revised_maturity_date",
+   "fieldtype": "Date",
+   "label": "Revised Maturity Date"
+  },
+  {
+   "allow_on_submit": 1,
+   "default": "Draft",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Draft\nOpen\nPartly Utilized\nFully Utilized\nMatured\nClosed\nCancelled",
+   "read_only": 1,
+   "search_index": 1
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "maturity_status",
+   "fieldtype": "Select",
+   "label": "Maturity Status",
+   "options": "Active\nDue Soon\nMatured\nExpired With Balance",
+   "read_only": 1
+  },
+  {
+   "fieldname": "currency",
+   "fieldtype": "Link",
+   "label": "Contract Currency",
+   "options": "Currency",
+   "reqd": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "company_currency",
+   "fieldtype": "Link",
+   "label": "Company Currency",
+   "options": "Currency",
+   "reqd": 1
+  },
+  {
+   "fieldname": "contract_amount",
+   "fieldtype": "Currency",
+   "label": "Contract Amount",
+   "options": "currency",
+   "reqd": 1
+  },
+  {
+   "fieldname": "forward_rate",
+   "fieldtype": "Float",
+   "label": "Forward Rate",
+   "reqd": 1
+  },
+  {
+   "fieldname": "contract_value_company_currency",
+   "fieldtype": "Currency",
+   "label": "Contract Value (Company Currency)",
+   "options": "company_currency",
+   "read_only": 1
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "utilized_amount",
+   "fieldtype": "Currency",
+   "label": "Utilized Amount",
+   "options": "currency",
+   "read_only": 1
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "available_amount",
+   "fieldtype": "Currency",
+   "label": "Available Contract Amount",
+   "options": "currency",
+   "read_only": 1
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "utilization_percentage",
+   "fieldtype": "Percent",
+   "label": "Utilization Percentage",
+   "read_only": 1
+  },
+  {
+   "fieldname": "customer",
+   "fieldtype": "Link",
+   "label": "Customer",
+   "options": "Customer",
+   "search_index": 1
+  },
+  {
+   "fieldname": "sales_orders",
+   "fieldtype": "Table",
+   "label": "Sales Orders",
+   "options": "Forward Contract Sales Order"
+  },
+  {
+   "fieldname": "sales_order",
+   "fieldtype": "Link",
+   "hidden": 1,
+   "label": "Sales Order (Legacy)",
+   "options": "Sales Order",
+   "read_only": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "sales_order_currency",
+   "fieldtype": "Link",
+   "label": "Sales Order Currency",
+   "options": "Currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sales_order_total",
+   "fieldtype": "Currency",
+   "label": "Sales Order Total",
+   "options": "sales_order_currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "total_forward_booked_against_sales_order",
+   "fieldtype": "Currency",
+   "label": "Total Forward Booked Against Sales Order",
+   "options": "currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "unhedged_sales_order_amount",
+   "fieldtype": "Currency",
+   "label": "Unhedged Sales Order Amount",
+   "options": "currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "bank_reference_number",
+   "fieldtype": "Data",
+   "label": "Bank Reference Number"
+  },
+  {
+   "fieldname": "dealer_name",
+   "fieldtype": "Data",
+   "label": "Dealer Name"
+  },
+  {
+   "fieldname": "remarks",
+   "fieldtype": "Small Text",
+   "label": "Remarks"
+  },
+  {
+   "fieldname": "booking_charge",
+   "fieldtype": "Currency",
+   "label": "Booking Charge",
+   "options": "company_currency"
+  },
+  {
+   "fieldname": "bank_charge",
+   "fieldtype": "Currency",
+   "label": "Bank Charge",
+   "options": "company_currency"
+  },
+  {
+   "fieldname": "other_charge",
+   "fieldtype": "Currency",
+   "label": "Other Charge",
+   "options": "company_currency"
+  },
+  {
+   "fieldname": "total_charges",
+   "fieldtype": "Currency",
+   "label": "Total Charges",
+   "options": "company_currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cancellation_amount",
+   "fieldtype": "Currency",
+   "label": "Cancellation Amount",
+   "options": "currency"
+  },
+  {
+   "fieldname": "cancellation_charge",
+   "fieldtype": "Currency",
+   "label": "Cancellation Charge",
+   "options": "company_currency"
+  },
+  {
+   "fieldname": "rollover_from",
+   "fieldtype": "Link",
+   "label": "Rollover From",
+   "options": "Forward Contract"
+  },
+  {
+   "fieldname": "rollover_to",
+   "fieldtype": "Link",
+   "label": "Rollover To",
+   "options": "Forward Contract",
+   "read_only": 1
+  },
+  {
+   "fieldname": "amended_from",
+   "fieldtype": "Link",
+   "label": "Amended From",
+   "no_copy": 1,
+   "options": "Forward Contract",
+   "read_only": 1
+  }
+ ],
+ "in_create": 1,
+ "is_submittable": 1,
+ "links": [],
+ "modified": "2026-12-04 16:25:35.906913",
+ "modified_by": "Administrator",
+ "module": "Export Sanpra",
+ "name": "Forward Contract",
+ "naming_rule": "By \"Naming Series\" field",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "amend": 1,
+   "cancel": 1,
+   "create": 1,
+   "delete": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Forex Manager",
+   "submit": 1,
+   "write": 1
+  },
+  {
+   "read": 1,
+   "report": 1,
+   "role": "Accounts Manager"
+  },
+  {
+   "read": 1,
+   "report": 1,
+   "role": "Accounts User"
+  },
+  {
+   "read": 1,
+   "role": "Sales User"
+  }
+ ],
+ "read_only": 1,
+ "row_format": "Dynamic",
+ "search_fields": "contract_number,bank,customer,sales_order",
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "contract_number",
+ "track_changes": 1
 }

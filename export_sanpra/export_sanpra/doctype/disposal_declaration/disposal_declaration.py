@@ -2,16 +2,48 @@
 # For license information, please see license.txt
 
 import frappe
+from erpnext.accounts.party import get_party_account
 from frappe.model.document import Document
 from frappe.utils import flt
 
 
 class DisposalDeclaration(Document):
-	# DISPOSAL DECLARATION JOURNAL ENTRIES: create all three entries on submit.
+	# Create the conversion-specific, utilization, and currency-difference entries.
 	def on_submit(self):
+		_create_conversion_entry(self, include_invoice=True)
 		create_utilised_fw_journal_entry(self)
-		create_invoice_details_journal_entry(self)
 		create_currency_difference_journal_entry(self)
+
+	def on_update_after_submit(self):
+		# Backfill missing conversion entries; marker checks prevent duplicates.
+		_create_conversion_entry(self)
+
+	def on_cancel(self):
+		cancel_linked_journal_entries(self)
+
+
+def _create_conversion_entry(doc, include_invoice=False):
+	handlers = {
+		"Inward Against Order": create_order_details_journal_entry,
+		"EEFC Transfer": create_eefc_conversion_journal_entry,
+	}
+	if include_invoice:
+		handlers["Inward Against Invoice"] = create_invoice_details_journal_entry
+	handler = handlers.get(doc.conversion_type)
+	if handler:
+		handler(doc)
+
+
+def cancel_linked_journal_entries(doc):
+	journal_entries = frappe.get_all(
+		"Journal Entry",
+		filters={"custom_disposal_declaration_id": doc.name, "docstatus": 1},
+		pluck="name",
+	)
+	for name in journal_entries:
+		journal_entry = frappe.get_doc("Journal Entry", name)
+		journal_entry.flags.ignore_permissions = True
+		journal_entry.cancel()
 
 
 def create_utilised_fw_journal_entry(doc):
@@ -21,12 +53,17 @@ def create_utilised_fw_journal_entry(doc):
 
 	company = _company(doc)
 	currency = frappe.db.get_value("Company", company, "default_currency")
-	accounts = {row.account for row in doc.transaction_in_accounts if row.account}
-	template, debit_rows, credit_row = _utilised_template(company, accounts)
+	template, credit_row = _utilised_template(company)
 	je = _new_je(doc, company, marker, template)
 	remitted = 0
+	template_cost_center = next(
+		(row.cost_center for row in template.accounts if row.debit_in_account_currency and row.cost_center),
+		template.custom_cost_center,
+	)
 
 	for row in doc.transaction_in_accounts:
+		if not row.account:
+			continue
 		account_currency = frappe.db.get_value("Account", row.account, "account_currency")
 		amount = flt(row.remitted_amt_inr, 2) if account_currency == currency else flt(row.utilized_usd, 2)
 		rate = 1 if account_currency == currency else flt(row.currency_rate, 9)
@@ -35,7 +72,7 @@ def create_utilised_fw_journal_entry(doc):
 			"account_currency": account_currency,
 			"exchange_rate": rate,
 			"debit_in_account_currency": amount,
-			"cost_center": debit_rows[row.account].cost_center,
+			"cost_center": template_cost_center,
 		})
 		remitted += flt(row.remitted_amt_inr, 2)
 
@@ -50,34 +87,65 @@ def create_utilised_fw_journal_entry(doc):
 
 
 def create_invoice_details_journal_entry(doc):
-	marker = f"Disposal Declaration {doc.name} - Invoice Details"
+	_create_receivable_journal_entry(doc, "invoice_details", "Sales Invoice", "Invoice Details")
+
+
+def create_order_details_journal_entry(doc):
+	_create_receivable_journal_entry(doc, "order_details", "Sales Order", "Order Details")
+
+
+def _create_receivable_journal_entry(doc, table_field, source_type, label):
+	rows = doc.get(table_field)
+	marker = f"Disposal Declaration {doc.name} - {label}"
 	if _submit_existing(marker):
+		return
+	if not rows:
 		return
 
 	company = _company(doc)
 	currency = frappe.db.get_value("Company", company, "default_currency")
-	template, receivable, charges, remittance = _invoice_template(company)
+	template, receivable_template, charges, remittance = _invoice_template(company)
 	je = _new_je(doc, company, marker, template)
 	base_received = 0
-	charges_total = sum(flt(row.bank_charges_deducted_inr, 2) for row in doc.invoice_details)
+	base_conversion_rounding = 0
+	charges_total = sum(flt(row.bank_charges_deducted_inr, 2) for row in rows)
+	is_order = source_type == "Sales Order"
+	rate_field = "order_currancy_rate" if is_order else "invoice_currancy_rate"
 
-	for row in doc.invoice_details:
-		invoice = frappe.db.get_value("Sales Invoice", row.invoice_no, ["debit_to", "customer"], as_dict=True)
-		account_currency = frappe.db.get_value("Account", invoice.debit_to, "account_currency")
-		amount = flt(row.received_amt_inr, 2) if account_currency == currency else flt(row.received_amt_usd, 2)
-		rate = 1 if account_currency == currency else flt(row.invoice_currancy_rate, 9)
+	for row in rows:
+		source_name = row.order_no if is_order else row.invoice_no
+		source = frappe.db.get_value(
+			source_type, source_name,
+			["customer", "docstatus"] if is_order else ["customer", "debit_to"],
+			as_dict=True,
+		)
+		if not source:
+			frappe.throw(f"{source_type} {source_name} was not found.")
+		if is_order and source.docstatus != 1:
+			frappe.throw(f"Sales Order {source_name} must be submitted before creating the Journal Entry.")
+		receivable_account = get_party_account("Customer", source.customer, company) if is_order else source.debit_to
+		account_currency = frappe.db.get_value("Account", receivable_account, "account_currency")
+		amount_usd = flt(row.received_amt_usd, 2) + flt(row.bank_charges_deducted_usd, 2)
+		amount_inr = flt(row.received_amt_inr, 2) + flt(row.bank_charges_deducted_inr, 2)
+		amount = amount_inr if account_currency == currency else amount_usd
+		rate = 1 if account_currency == currency else flt(row.get(rate_field), 9)
 		je.append("accounts", {
-			"account": invoice.debit_to,
+			"account": receivable_account,
 			"account_currency": account_currency,
 			"exchange_rate": rate,
 			"party_type": "Customer",
-			"party": invoice.customer or doc.customer_name,
-			"reference_type": "Sales Invoice",
-			"reference_name": row.invoice_no,
+			"party": source.customer or doc.customer_name,
+			"reference_type": source_type,
+			"reference_name": source_name,
 			"credit_in_account_currency": amount,
-			"cost_center": receivable.cost_center,
+			"cost_center": receivable_template.cost_center,
 		})
-		base_received += amount if account_currency == currency else flt(amount * rate, 3)
+		if account_currency == currency:
+			base_received += amount
+		else:
+			converted_amount = flt(amount * rate, 2)
+			base_received += converted_amount
+			base_conversion_rounding += flt(amount * rate, 3) - converted_amount
 
 	if charges_total:
 		je.append("accounts", {
@@ -88,7 +156,7 @@ def create_invoice_details_journal_entry(doc):
 			"cost_center": charges.cost_center,
 		})
 
-	remittance_amount = flt(base_received - charges_total, 3)
+	remittance_amount = flt(base_received + base_conversion_rounding - charges_total, 3)
 	if remittance.account_currency != currency:
 		remittance_amount /= flt(remittance.exchange_rate or 1, 9)
 	je.append("accounts", {
@@ -98,9 +166,93 @@ def create_invoice_details_journal_entry(doc):
 		"debit_in_account_currency": remittance_amount,
 		"cost_center": remittance.cost_center,
 	})
+	name_field = "order_no" if is_order else "invoice_no"
+	je.remark = "\n".join(f"{flt(row.received_amt_inr, 2)} against {source_type} {row.get(name_field)}" for row in rows)
+	_save_and_submit(je)
+
+
+def create_eefc_conversion_journal_entry(doc):
+	marker = f"EEFC Convertion Table\n{doc.name}"
+	if _submit_existing(marker):
+		return
+	if not doc.eefc_conversion:
+		return
+
+	company = _company(doc)
+	company_currency = frappe.db.get_value("Company", company, "default_currency")
+	je = frappe.new_doc("Journal Entry")
+	je.voucher_type = "Journal Entry"
+	je.company = company
+	je.posting_date = doc.voucher_date
+	je.multi_currency = 1
+	je.custom_disposal_declaration_id = doc.name
+	je.user_remark = marker
+
+	charges_account = None
+	for row in doc.eefc_conversion:
+		if not row.journal_entry:
+			frappe.throw("Select the source Journal Entry in each EEFC Conversion row.")
+		source = frappe.get_doc("Journal Entry", row.journal_entry)
+		if source.docstatus != 1 or source.company != company:
+			frappe.throw(f"Journal Entry {row.journal_entry} must be submitted and belong to {company}.")
+
+		eefc_account_row = next(
+			(
+				account_row for account_row in source.accounts
+				if account_row.account == doc.account and flt(account_row.debit_in_account_currency) > 0
+			),
+			None,
+		)
+		if not eefc_account_row:
+			frappe.throw(f"Journal Entry {row.journal_entry} has no debit entry for EEFC account {doc.account}.")
+		if not je.custom_cost_center:
+			je.custom_cost_center = eefc_account_row.cost_center
+
+		remittance_account = eefc_account_row.against_account
+		if not remittance_account:
+			credit_rows = [account_row for account_row in source.accounts if flt(account_row.credit_in_account_currency) > 0]
+			if len(credit_rows) != 1:
+				frappe.throw(f"Could not identify the remittance account in Journal Entry {row.journal_entry}.")
+			remittance_account = credit_rows[0].account
+
+		rate = flt(row.jv_currancy_rate, 9)
+		converted_usd = flt(row.convert_amt_usd, 2)
+		converted_inr = flt(row.convert_amt_inr, 2)
+		charges_usd = flt(row.bank_charges_deducted_usd, 2)
+		charges_inr = flt(row.bank_charges_deducted_inr, 2)
+		if not rate:
+			frappe.throw(f"Exchange rate is missing for EEFC conversion from {row.journal_entry}.")
+
+		remittance_currency = frappe.db.get_value("Account", remittance_account, "account_currency")
+		remittance_amount = converted_inr if remittance_currency == company_currency else converted_usd
+		je.append("accounts", {
+			"account": remittance_account,
+			"account_currency": remittance_currency,
+			"exchange_rate": 1 if remittance_currency == company_currency else rate,
+			"debit_in_account_currency": remittance_amount,
+			"cost_center": eefc_account_row.cost_center or je.custom_cost_center,
+		})
+		je.append("accounts", {
+			"account": doc.account,
+			"account_currency": eefc_account_row.account_currency,
+			"exchange_rate": rate,
+			"credit_in_account_currency": converted_usd + charges_usd,
+			"cost_center": eefc_account_row.cost_center or je.custom_cost_center,
+		})
+		if charges_inr:
+			if not charges_account:
+				_, _, charges_account, _ = _invoice_template(company)
+			je.append("accounts", {
+				"account": charges_account.account,
+				"account_currency": charges_account.account_currency,
+				"exchange_rate": charges_account.exchange_rate,
+				"debit_in_account_currency": charges_inr,
+				"cost_center": charges_account.cost_center or je.custom_cost_center,
+			})
+
 	je.remark = "\n".join(
-		f"{flt(row.received_amt_inr, 2)} against Sales Invoice {row.invoice_no}"
-		for row in doc.invoice_details
+		f"{flt(row.convert_amt_usd, 2)} USD converted from Journal Entry {row.journal_entry}"
+		for row in doc.eefc_conversion
 	)
 	_save_and_submit(je)
 
@@ -137,13 +289,12 @@ def create_currency_difference_journal_entry(doc):
 	_save_and_submit(je)
 
 
-def _utilised_template(company, accounts):
+def _utilised_template(company):
 	for name in _templates(company, "Utilised FW Contract Details"):
 		template = frappe.get_doc("Journal Entry", name)
-		debits = {row.account: row for row in template.accounts if flt(row.debit_in_account_currency) > 0}
 		credits = [row for row in template.accounts if flt(row.credit_in_account_currency) > 0]
-		if accounts.issubset(debits) and len(credits) == 1:
-			return template, debits, credits[0]
+		if len(credits) == 1:
+			return template, credits[0]
 	frappe.throw("No matching Utilised FW Contract Journal Entry template found.")
 
 
@@ -186,7 +337,6 @@ def _company(doc):
 def _new_je(doc, company, marker, template):
 	je = frappe.new_doc("Journal Entry")
 	je.voucher_type = "Journal Entry"
-	je.naming_series = "E/REM/JV.FY./.#"
 	je.company = company
 	je.posting_date = doc.voucher_date
 	je.multi_currency = 1
@@ -238,29 +388,27 @@ def get_booking_balance(booking):
 
 @frappe.whitelist()
 def get_invoice_remaining_amount(invoice_no):
-	total = flt(
-		frappe.db.sql(
-			"""SELECT SUM(amount)
-			   FROM `tabSales Invoice Item`
-			   WHERE parent = %s AND parenttype = 'Sales Invoice'""",
-			(invoice_no,),
-		)[0][0],
-		2,
-	)
-	received = flt(
-		frappe.db.sql(
-			"""SELECT SUM(i.received_amt_usd)
-			   FROM `tabInvoice Details` i
-			   JOIN `tabDisposal Declaration` d ON d.name = i.parent
-			   WHERE d.docstatus = 1
-			     AND i.parenttype = 'Disposal Declaration'
-			     AND i.parentfield = 'invoice_details'
-			     AND i.invoice_no = %s""",
-			(invoice_no,),
-		)[0][0],
-		2,
-	)
-	return max(total - received, 0)
+	return _remaining_amount("Sales Invoice", "Invoice Details", "invoice_details", "invoice_no", invoice_no)
+
+
+@frappe.whitelist()
+def get_order_remaining_amount(order_no):
+	return _remaining_amount("Sales Order", "Order Details", "order_details", "order_no", order_no)
+
+
+def _remaining_amount(source_type, detail_type, table_field, link_field, source_name):
+	total = frappe.db.sql(
+		f"SELECT SUM(amount) FROM `tab{source_type} Item` WHERE parent = %s AND parenttype = %s",
+		(source_name, source_type),
+	)[0][0]
+	received = frappe.db.sql(
+		f"""SELECT SUM(x.received_amt_usd) FROM `tab{detail_type}` x
+			JOIN `tabDisposal Declaration` d ON d.name = x.parent
+			WHERE d.docstatus = 1 AND x.parenttype = 'Disposal Declaration'
+			  AND x.parentfield = %s AND x.{link_field} = %s""",
+		(table_field, source_name),
+	)[0][0]
+	return max(flt(total, 2) - flt(received, 2), 0)
 
 
 @frappe.whitelist()
@@ -278,9 +426,75 @@ def get_available_bookings(doctype, txt, searchfield, start, page_len, filters):
 			     AND t.parentfield = 'transaction_in_accounts'
 			   GROUP BY t.booking_vouchar_no
 		   ) u ON u.booking_vouchar_no = b.name
-		   WHERE (IFNULL(b.amount, 0) <= 0
-		      OR ROUND(IFNULL(u.used, 0), 2) < ROUND(b.amount, 2))
+		   WHERE b.docstatus = 1
+		     AND IFNULL(b.amount, 0) > 0
+		     AND ROUND(IFNULL(u.used, 0), 2) < ROUND(b.amount, 2)
 		     AND b.name LIKE %(txt)s
 		   ORDER BY b.name LIMIT %(page_len)s OFFSET %(start)s""",
 		{"txt": f"%{txt}%", "start": start, "page_len": page_len},
 	)
+
+
+@frappe.whitelist()
+@frappe.validate_and_sanitize_search_inputs
+def get_available_eefc_journal_entries(doctype, txt, searchfield, start, page_len, filters):
+	account = (filters or {}).get("account")
+	if not account:
+		return []
+
+	return frappe.db.sql(
+		"""SELECT DISTINCT je.name
+		   FROM `tabJournal Entry` je
+		   JOIN `tabJournal Entry Account` jea ON jea.parent = je.name
+		   WHERE je.docstatus = 1
+		     AND jea.account = %(account)s
+		     AND IFNULL(jea.debit_in_account_currency, 0) > 0
+		     AND je.name LIKE %(txt)s
+		   ORDER BY je.name
+		   LIMIT %(page_len)s OFFSET %(start)s""",
+		{
+			"account": account,
+			"txt": f"%{txt}%",
+			"start": start,
+			"page_len": page_len,
+		},
+	)
+
+
+@frappe.whitelist()
+def get_eefc_journal_entry_details(journal_entry, account):
+	if not journal_entry or not account:
+		return {}
+
+	if frappe.db.get_value("Journal Entry", journal_entry, "docstatus") != 1:
+		return {}
+
+	source_row = frappe.db.get_value(
+		"Journal Entry Account",
+		{"parent": journal_entry, "parenttype": "Journal Entry", "account": account},
+		["exchange_rate", "debit_in_account_currency"],
+		as_dict=True,
+	)
+	if not source_row:
+		return {}
+
+	converted_amount = flt(
+		frappe.db.sql(
+			"""SELECT SUM(e.convert_amt_usd)
+			   FROM `tabEEFC Conversion` e
+			   JOIN `tabDisposal Declaration` d ON d.name = e.parent
+			   WHERE d.docstatus = 1
+			     AND e.parenttype = 'Disposal Declaration'
+			     AND e.parentfield = 'eefc_conversion'
+			     AND e.journal_entry = %s""",
+			(journal_entry,),
+		)[0][0],
+		2,
+	)
+	return {
+		"exchange_rate": flt(source_row.exchange_rate, 2),
+		"debit_in_account_currency": max(
+			flt(source_row.debit_in_account_currency, 2) - converted_amount,
+			0,
+		),
+	}

@@ -1,0 +1,98 @@
+{
+ "actions": [],
+ "allow_bulk_edit": 1,
+ "allow_rename": 1,
+ "creation": "2026-12-09 12:32:59.025869",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "order_no",
+  "order_currancy_rate",
+  "order_amt_usd",
+  "received_amt_usd",
+  "column_break_xxdl",
+  "bank_charges_deducted_usd",
+  "order_amt_inr",
+  "received_amt_inr",
+  "bank_charges_deducted_inr"
+ ],
+ "fields": [
+  {
+   "fieldname": "received_amt_usd",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "Received Amt. USD",
+   "precision": "2"
+  },
+  {
+   "fieldname": "column_break_xxdl",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "bank_charges_deducted_usd",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "Bank Charges Deducted USD",
+   "precision": "2"
+  },
+  {
+   "fieldname": "received_amt_inr",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "Received Amt. INR",
+   "precision": "2"
+  },
+  {
+   "fieldname": "bank_charges_deducted_inr",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "Bank Charges Deducted INR",
+   "precision": "2"
+  },
+  {
+   "fieldname": "order_no",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Order No",
+   "options": "Sales Order"
+  },
+  {
+   "fetch_from": "order_no.conversion_rate",
+   "fieldname": "order_currancy_rate",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "Order Currancy Rate",
+   "precision": "2"
+  },
+  {
+   "fieldname": "order_amt_usd",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "Order Pending Amt. USD",
+   "precision": "2"
+  },
+  {
+   "fieldname": "order_amt_inr",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "Order Amt. INR",
+   "precision": "2"
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "istable": 1,
+ "links": [],
+ "modified": "2026-12-09 12:40:48.757188",
+ "modified_by": "Administrator",
+ "module": "Export Sanpra",
+ "name": "Order Details",
+ "owner": "Administrator",
+ "permissions": [],
+ "row_format": "Dynamic",
+ "rows_threshold_for_grid_search": 20,
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": []
+}

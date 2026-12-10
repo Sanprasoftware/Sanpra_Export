@@ -10,21 +10,28 @@
   "section_break_tdlj",
   "voucher_date",
   "inward_remittance_amount",
-  "bill_referance_no",
+  "conversion_type",
   "amended_from",
   "column_break_gies",
   "naming_series",
   "amount",
   "customer_name",
+  "bill_referance_no",
   "bank_referance_no",
+  "account",
   "section_break_qbve",
   "transaction_in_accounts",
   "section_break_cxjl",
   "invoice_details",
+  "section_break_sxkd",
+  "order_details",
+  "section_break_guzq",
+  "eefc_conversion",
   "section_break_dvrr",
   "total_remitted_amt_inr",
   "column_break_rcph",
   "total_received_amt_inr",
+  "total_convert_amt_inr",
   "column_break_qnta",
   "currency_rate_diff_inr"
  ],
@@ -72,6 +79,7 @@
    "precision": "2"
   },
   {
+   "depends_on": "eval:doc.conversion_type != \"EEFC Transfer\"",
    "fieldname": "customer_name",
    "fieldtype": "Link",
    "label": "Customer Name",
@@ -103,6 +111,7 @@
    "fieldtype": "Section Break"
   },
   {
+   "depends_on": "eval:doc.conversion_type == \"Inward Against Invoice\"",
    "fieldname": "invoice_details",
    "fieldtype": "Table",
    "label": "Invoice Details",
@@ -111,12 +120,15 @@
   {
    "fieldname": "total_remitted_amt_inr",
    "fieldtype": "Float",
-   "label": "Total Remitted Amt INR"
+   "label": "Total Remitted Amt INR",
+   "read_only": 1
   },
   {
+   "depends_on": "eval:doc.conversion_type != \"EEFC Transfer\"",
    "fieldname": "total_received_amt_inr",
    "fieldtype": "Float",
-   "label": "Total Received Amt. INR"
+   "label": "Total Received Amt. INR",
+   "read_only": 1
   },
   {
    "fieldname": "section_break_dvrr",
@@ -133,7 +145,50 @@
   {
    "fieldname": "currency_rate_diff_inr",
    "fieldtype": "Float",
-   "label": "Currency Rate Diff. INR"
+   "label": "Currency Rate Diff. INR",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_break_sxkd",
+   "fieldtype": "Section Break"
+  },
+  {
+   "depends_on": "eval:doc.conversion_type == \"Inward Against Order\"",
+   "fieldname": "order_details",
+   "fieldtype": "Table",
+   "label": "Order Details",
+   "options": "Order Details"
+  },
+  {
+   "fieldname": "conversion_type",
+   "fieldtype": "Select",
+   "label": "Conversion Type",
+   "options": "Inward Against Invoice\nInward Against Order\nEEFC Transfer"
+  },
+  {
+   "fieldname": "section_break_guzq",
+   "fieldtype": "Section Break"
+  },
+  {
+   "depends_on": "eval:doc.conversion_type==\"EEFC Transfer\"",
+   "fieldname": "eefc_conversion",
+   "fieldtype": "Table",
+   "label": "EEFC Conversion",
+   "options": "EEFC Conversion"
+  },
+  {
+   "depends_on": "eval:doc.conversion_type==\"EEFC Transfer\"",
+   "fieldname": "account",
+   "fieldtype": "Link",
+   "label": "Account",
+   "options": "Account"
+  },
+  {
+   "depends_on": "eval:doc.conversion_type== \"EEFC Transfer\"",
+   "fieldname": "total_convert_amt_inr",
+   "fieldtype": "Float",
+   "label": "Total Convert Amt. INR",
+   "read_only": 1
   }
  ],
  "grid_page_length": 50,
@@ -145,7 +200,7 @@
    "link_fieldname": "custom_disposal_declaration_id"
   }
  ],
- "modified": "2026-12-04 11:29:04.740879",
+ "modified": "2026-12-10 17:49:46.110191",
  "modified_by": "Administrator",
  "module": "Export Sanpra",
  "name": "Disposal Declaration",
