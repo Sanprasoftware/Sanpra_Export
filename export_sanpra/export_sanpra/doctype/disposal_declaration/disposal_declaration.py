@@ -95,13 +95,38 @@ def create_utilised_fw_journal_entry(doc):
 		})
 		remitted += flt(row.remitted_amt_inr, 2)
 
-	je.append("accounts", {
+	credit_account_currency = credit_row.account_currency or frappe.db.get_value(
+		"Account", credit_row.account, "account_currency"
+	)
+	credit_rate = flt(credit_row.exchange_rate, 9)
+	credit_amount = remitted
+	if credit_account_currency == currency:
+		credit_rate = 1
+	else:
+		if not credit_rate:
+			frappe.throw(f"Exchange rate is required for {credit_row.account}.")
+		credit_amount = flt(
+			remitted / credit_rate,
+			credit_row.precision("credit_in_account_currency"),
+		)
+	credit_entry = {
 		"account": credit_row.account,
-		"account_currency": credit_row.account_currency,
-		"exchange_rate": credit_row.exchange_rate,
-		"credit_in_account_currency": remitted,
+		"account_currency": credit_account_currency,
+		"exchange_rate": credit_rate,
+		"credit_in_account_currency": credit_amount,
 		"cost_center": credit_row.cost_center,
-	})
+	}
+	if credit_row.account_type == "Receivable":
+		if not doc.customer_name:
+			frappe.throw("Customer is required for the Receivable account in the Utilised FW Contract Journal Entry.")
+		credit_entry.update({"party_type": "Customer", "party": doc.customer_name})
+	elif credit_row.account_type == "Payable":
+		party = credit_row.party
+		party_type = credit_row.party_type or "Supplier"
+		if not party:
+			frappe.throw("Supplier is required for the Payable account in the Utilised FW Contract Journal Entry.")
+		credit_entry.update({"party_type": party_type, "party": party})
+	je.append("accounts", credit_entry)
 	_save_and_submit(je)
 
 
@@ -315,7 +340,7 @@ def create_currency_difference_journal_entry(doc):
 
 
 def _utilised_template(company):
-	for name in _templates(company, "Utilised FW Contract Details"):
+	for name in _templates(company):
 		template = frappe.get_doc("Journal Entry", name)
 		credits = [row for row in template.accounts if flt(row.credit_in_account_currency) > 0]
 		if len(credits) == 1:
@@ -324,7 +349,7 @@ def _utilised_template(company):
 
 
 def _invoice_template(company):
-	for name in _templates(company, "Invoice Details"):
+	for name in _templates(company):
 		template = frappe.get_doc("Journal Entry", name)
 		receivable = next((r for r in template.accounts if r.account_type == "Receivable" and flt(r.credit_in_account_currency) > 0), None)
 		charges = next((r for r in template.accounts if r.account_type == "Expense Account" and flt(r.debit_in_account_currency) > 0), None)
@@ -335,7 +360,7 @@ def _invoice_template(company):
 
 
 def _order_template(company):
-	for name in _templates(company, "Order Details", include_cancelled=True):
+	for name in _templates(company, include_cancelled=True):
 		template = frappe.get_doc("Journal Entry", name)
 		receivable = next((r for r in template.accounts if r.account_type == "Receivable" and flt(r.credit_in_account_currency) > 0), None)
 		charges = next((r for r in template.accounts if r.account_type == "Expense Account" and flt(r.debit_in_account_currency) > 0), None)
@@ -346,7 +371,7 @@ def _order_template(company):
 
 
 def _currency_template(company):
-	for name in _templates(company, "Currency Rate Diff"):
+	for name in _templates(company):
 		template = frappe.get_doc("Journal Entry", name)
 		debits = [r for r in template.accounts if flt(r.debit_in_account_currency) > 0]
 		credits = [r for r in template.accounts if flt(r.credit_in_account_currency) > 0]
@@ -355,13 +380,12 @@ def _currency_template(company):
 	frappe.throw("No matching Currency Rate Diff Journal Entry template found.")
 
 
-def _templates(company, phrase, include_cancelled=False):
+def _templates(company, include_cancelled=False):
 	return frappe.get_all(
 		"Journal Entry",
 		filters={
 			"company": company,
 			"docstatus": ["<", 3 if include_cancelled else 2],
-			"user_remark": ["like", f"%{phrase}%"],
 		},
 		pluck="name",
 		order_by="creation desc",
