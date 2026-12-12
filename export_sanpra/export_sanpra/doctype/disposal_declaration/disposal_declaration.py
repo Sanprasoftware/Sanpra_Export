@@ -116,7 +116,7 @@ def _create_receivable_journal_entry(doc, table_field, source_type, label):
 		source_name = row.order_no if is_order else row.invoice_no
 		source = frappe.db.get_value(
 			source_type, source_name,
-			["customer", "docstatus"] if is_order else ["customer", "debit_to"],
+			["customer", "docstatus", "conversion_rate"] if is_order else ["customer", "debit_to"],
 			as_dict=True,
 		)
 		if not source:
@@ -128,7 +128,10 @@ def _create_receivable_journal_entry(doc, table_field, source_type, label):
 		amount_usd = flt(row.received_amt_usd, 2) + flt(row.bank_charges_deducted_usd, 2)
 		amount_inr = flt(row.received_amt_inr, 2) + flt(row.bank_charges_deducted_inr, 2)
 		amount = amount_inr if account_currency == currency else amount_usd
-		rate = 1 if account_currency == currency else flt(row.get(rate_field), 9)
+		row_rate = flt(row.get(rate_field), 9)
+		if is_order and not row_rate:
+			row_rate = flt(source.conversion_rate, 9)
+		rate = 1 if account_currency == currency else row_rate
 		je.append("accounts", {
 			"account": receivable_account,
 			"account_currency": account_currency,
@@ -301,7 +304,7 @@ def _utilised_template(company):
 def _invoice_template(company):
 	for name in _templates(company, "Invoice Details"):
 		template = frappe.get_doc("Journal Entry", name)
-		receivable = next((r for r in template.accounts if r.reference_type == "Sales Invoice" and flt(r.credit_in_account_currency) > 0), None)
+		receivable = next((r for r in template.accounts if r.account_type == "Receivable" and flt(r.credit_in_account_currency) > 0), None)
 		charges = next((r for r in template.accounts if r.account_type == "Expense Account" and flt(r.debit_in_account_currency) > 0), None)
 		remittance = [r for r in template.accounts if flt(r.debit_in_account_currency) > 0 and r is not charges and r.reference_type != "Sales Invoice"]
 		if receivable and charges and len(remittance) == 1:

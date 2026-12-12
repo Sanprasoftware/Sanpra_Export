@@ -3,6 +3,12 @@
 
 frappe.ui.form.on("Disposal Declaration", {
     refresh(frm) {
+        frm.set_query("account", function () {
+            return {
+                filters: { account_currency: "USD" }
+            };
+        });
+
         const booking_field = frappe.meta.get_docfield("Transaction in Accounts", "booking_vouchar_no");
         if (booking_field) {
             booking_field.filter_description = "Docstatus is Submitted and Amount is greater than 0";
@@ -20,13 +26,16 @@ frappe.ui.form.on("Disposal Declaration", {
             };
         });
         set_invoice_query(frm);
+        set_order_query(frm);
         calculate_total_convert_amt_inr(frm);
         calculate_total_amounts(frm);
     },
 
     customer_name(frm) {
         set_invoice_query(frm);
+        set_order_query(frm);
         frm.refresh_field("invoice_details");
+        frm.refresh_field("order_details");
     },
 
     conversion_type(frm) {
@@ -51,6 +60,24 @@ function set_invoice_query(frm) {
             filters: {
                 customer: customer || "__no_customer_selected__",
                 status: ["in", statuses]
+            }
+        };
+    });
+}
+
+function set_order_query(frm) {
+    const customer = frm.doc.customer_name;
+    const order_field = frappe.meta.get_docfield("Order Details", "order_no");
+    if (order_field) {
+        order_field.filter_description = customer
+            ? `Customer equals "${frappe.utils.escape_html(customer)}"`
+            : "Select a customer to see its sales orders";
+    }
+
+    frm.set_query("order_no", "order_details", function () {
+        return {
+            filters: {
+                customer: customer || "__no_customer_selected__"
             }
         };
     });
@@ -296,6 +323,9 @@ frappe.ui.form.on("Order Details", {
     },
     received_amt_usd(frm, cdt, cdn) {
         calculate_order_bank_charges(frm, cdt, cdn);
+        calculate_order_inr(frm, cdt, cdn);
+    },
+    bank_charges_deducted_usd(frm, cdt, cdn) {
         calculate_order_inr(frm, cdt, cdn);
     },
     order_currancy_rate(frm, cdt, cdn) {
