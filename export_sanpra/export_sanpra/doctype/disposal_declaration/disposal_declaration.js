@@ -277,10 +277,10 @@ frappe.ui.form.on("Invoice Details", {
             total_remitted += row.remitted_amt_inr || 0;
         });
 
-        // Invoice mode uses invoice amount; order mode uses received amount.
+        // Sum the received amount for both invoice and order modes.
         if (frm.doc.conversion_type === "Inward Against Invoice") {
             (frm.doc.invoice_details || []).forEach(row => {
-                total_received += flt(row.invoice_amt_inr || 0);
+                total_received += flt(row.received_amt_inr || 0);
             });
         } else if (frm.doc.conversion_type === "Inward Against Order") {
             (frm.doc.order_details || []).forEach(row => {
@@ -309,7 +309,7 @@ frappe.ui.form.on("Order Details", {
         });
         frappe.call({
             method: "export_sanpra.export_sanpra.doctype.disposal_declaration.disposal_declaration.get_order_remaining_amount",
-            args: { order_no }
+            args: { order_no, current_row: row.name }
         }).then(r => {
             if (locals[cdt][cdn].order_no !== order_no) return;
             frappe.model.set_value(cdt, cdn, "order_amt_usd", flt(r.message));

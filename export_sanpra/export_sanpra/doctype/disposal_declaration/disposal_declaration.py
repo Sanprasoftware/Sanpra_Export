@@ -8,6 +8,25 @@ from frappe.utils import flt
 
 
 class DisposalDeclaration(Document):
+	def validate(self):
+		if self.conversion_type != "Inward Against Order":
+			return
+
+		for row in self.order_details or []:
+			if not row.order_no:
+				continue
+
+			rate = flt(frappe.db.get_value("Sales Order", row.order_no, "conversion_rate"), 9)
+			if not rate:
+				continue
+
+			row.order_currancy_rate = rate
+			if not flt(row.order_amt_usd):
+				row.order_amt_usd = get_order_remaining_amount(row.order_no, row.name)
+			row.order_amt_inr = flt(flt(row.order_amt_usd, 2) * rate, 2)
+			row.received_amt_inr = flt(flt(row.received_amt_usd, 2) * rate, 2)
+			row.bank_charges_deducted_inr = flt(flt(row.bank_charges_deducted_usd, 2) * rate, 2)
+
 	# Create the conversion-specific, utilization, and currency-difference entries.
 	def on_submit(self):
 		_create_conversion_entry(self, include_invoice=True)
@@ -104,12 +123,15 @@ def _create_receivable_journal_entry(doc, table_field, source_type, label):
 
 	company = _company(doc)
 	currency = frappe.db.get_value("Company", company, "default_currency")
-	template, receivable_template, charges, remittance = _invoice_template(company)
+	is_order = source_type == "Sales Order"
+	if is_order:
+		template, receivable_template, charges, remittance = _order_template(company)
+	else:
+		template, receivable_template, charges, remittance = _invoice_template(company)
 	je = _new_je(doc, company, marker, template)
 	base_received = 0
 	base_conversion_rounding = 0
 	charges_total = sum(flt(row.bank_charges_deducted_inr, 2) for row in rows)
-	is_order = source_type == "Sales Order"
 	rate_field = "order_currancy_rate" if is_order else "invoice_currancy_rate"
 
 	for row in rows:
@@ -312,6 +334,17 @@ def _invoice_template(company):
 	frappe.throw("No matching Invoice Details Journal Entry template found.")
 
 
+def _order_template(company):
+	for name in _templates(company, "Order Details", include_cancelled=True):
+		template = frappe.get_doc("Journal Entry", name)
+		receivable = next((r for r in template.accounts if r.account_type == "Receivable" and flt(r.credit_in_account_currency) > 0), None)
+		charges = next((r for r in template.accounts if r.account_type == "Expense Account" and flt(r.debit_in_account_currency) > 0), None)
+		remittance = [r for r in template.accounts if flt(r.debit_in_account_currency) > 0 and r is not charges and r.reference_type != "Sales Order"]
+		if receivable and charges and len(remittance) == 1:
+			return template, receivable, charges, remittance[0]
+	frappe.throw("No matching Order Details Journal Entry template found.")
+
+
 def _currency_template(company):
 	for name in _templates(company, "Currency Rate Diff"):
 		template = frappe.get_doc("Journal Entry", name)
@@ -322,10 +355,14 @@ def _currency_template(company):
 	frappe.throw("No matching Currency Rate Diff Journal Entry template found.")
 
 
-def _templates(company, phrase):
+def _templates(company, phrase, include_cancelled=False):
 	return frappe.get_all(
 		"Journal Entry",
-		filters={"company": company, "docstatus": ["<", 2], "user_remark": ["like", f"%{phrase}%"]},
+		filters={
+			"company": company,
+			"docstatus": ["<", 3 if include_cancelled else 2],
+			"user_remark": ["like", f"%{phrase}%"],
+		},
 		pluck="name",
 		order_by="creation desc",
 		limit=100,
@@ -395,21 +432,29 @@ def get_invoice_remaining_amount(invoice_no):
 
 
 @frappe.whitelist()
-def get_order_remaining_amount(order_no):
-	return _remaining_amount("Sales Order", "Order Details", "order_details", "order_no", order_no)
+def get_order_remaining_amount(order_no, current_row=None):
+	return _remaining_amount(
+		"Sales Order", "Order Details", "order_details", "order_no", order_no,
+		exclude_row=current_row,
+	)
 
 
-def _remaining_amount(source_type, detail_type, table_field, link_field, source_name):
+def _remaining_amount(source_type, detail_type, table_field, link_field, source_name, include_drafts=False, exclude_row=None):
 	total = frappe.db.sql(
 		f"SELECT SUM(amount) FROM `tab{source_type} Item` WHERE parent = %s AND parenttype = %s",
 		(source_name, source_type),
 	)[0][0]
+	status_filter = "d.docstatus < 2" if include_drafts else "d.docstatus = 1"
+	exclude_row_filter = "AND x.name != %s" if exclude_row else ""
+	params = [table_field, source_name]
+	if exclude_row:
+		params.append(exclude_row)
 	received = frappe.db.sql(
 		f"""SELECT SUM(x.received_amt_usd) FROM `tab{detail_type}` x
 			JOIN `tabDisposal Declaration` d ON d.name = x.parent
-			WHERE d.docstatus = 1 AND x.parenttype = 'Disposal Declaration'
-			  AND x.parentfield = %s AND x.{link_field} = %s""",
-		(table_field, source_name),
+			WHERE {status_filter} AND x.parenttype = 'Disposal Declaration'
+			  AND x.parentfield = %s AND x.{link_field} = %s {exclude_row_filter}""",
+		params,
 	)[0][0]
 	return max(flt(total, 2) - flt(received, 2), 0)
 
