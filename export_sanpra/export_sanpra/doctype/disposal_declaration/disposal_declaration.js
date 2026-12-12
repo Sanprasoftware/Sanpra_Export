@@ -3,6 +3,13 @@
 
 frappe.ui.form.on("Disposal Declaration", {
     refresh(frm) {
+        frm.set_query("customer_name", function () {
+            return {
+                query: "export_sanpra.export_sanpra.doctype.disposal_declaration.disposal_declaration.search_customers_by_account",
+                filters: { account: "Debtors - (USD) - NFPL" }
+            };
+        });
+
         frm.set_query("account", function () {
             return {
                 filters: { account_currency: "USD" }

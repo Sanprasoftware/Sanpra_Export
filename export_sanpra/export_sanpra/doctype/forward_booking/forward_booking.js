@@ -2,10 +2,6 @@
 // For license information, please see license.txt
 
 frappe.ui.form.on("Forward Booking", {
-    refresh(frm) {
-        calculate_currency_amount(frm);
-    },
-
     amount(frm) {
         calculate_currency_amount(frm);
     },

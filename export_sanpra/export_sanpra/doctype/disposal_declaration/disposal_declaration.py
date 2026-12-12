@@ -7,6 +7,49 @@ from frappe.model.document import Document
 from frappe.utils import flt
 
 
+@frappe.whitelist()
+@frappe.validate_and_sanitize_search_inputs
+def search_customers_by_account(doctype, txt, searchfield, start, page_len, filters):
+	"""Return customers whose default account table includes the requested account."""
+	if not frappe.has_permission("Customer", "read"):
+		return []
+
+	account = (filters or {}).get("account")
+	if not account:
+		return []
+
+	candidates = frappe.db.sql(
+		"""select distinct c.name
+		from `tabCustomer` c
+		inner join `tabParty Account` pa
+			on pa.parent = c.name
+			and pa.parenttype = 'Customer'
+			and pa.parentfield = 'accounts'
+		where pa.account = %(account)s
+			and (c.name like %(search)s or c.customer_name like %(search)s)
+		order by c.name
+		limit %(start)s, %(page_len)s""",
+		{
+			"account": account,
+			"search": f"%{txt or ''}%",
+			"start": int(start or 0),
+			"page_len": int(page_len or 20),
+		},
+		as_dict=True,
+	)
+	names = [row.name for row in candidates]
+	if not names:
+		return []
+
+	visible = frappe.get_list(
+		"Customer",
+		filters={"name": ["in", names]},
+		fields=["name", "customer_name"],
+		limit_page_length=len(names),
+	)
+	return [[row.name, row.customer_name or row.name] for row in visible]
+
+
 class DisposalDeclaration(Document):
 	def validate(self):
 		if self.conversion_type != "Inward Against Order":
@@ -393,6 +436,7 @@ def _submit_existing(marker):
 
 
 def _save_and_submit(je):
+	je.naming_series = "E/REM/JV.FY./.#"
 	je.set_new_name(force=True)
 	while frappe.db.exists("Journal Entry", je.name):
 		je.set_new_name(force=True)
