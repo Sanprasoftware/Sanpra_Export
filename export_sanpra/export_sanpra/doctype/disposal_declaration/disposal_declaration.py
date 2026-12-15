@@ -187,33 +187,52 @@ def _create_receivable_journal_entry(doc, table_field, source_type, label):
 		source_name = row.order_no if is_order else row.invoice_no
 		source = frappe.db.get_value(
 			source_type, source_name,
-			["customer", "docstatus", "conversion_rate"] if is_order else ["customer", "debit_to"],
+			["customer", "docstatus", "conversion_rate", "company"] if is_order else ["customer", "docstatus", "debit_to", "company"],
 			as_dict=True,
 		)
 		if not source:
 			frappe.throw(f"{source_type} {source_name} was not found.")
-		if is_order and source.docstatus != 1:
-			frappe.throw(f"Sales Order {source_name} must be submitted before creating the Journal Entry.")
+		if source.docstatus != 1:
+			frappe.throw(f"{source_type} {source_name} must be submitted before creating the Journal Entry.")
+		if source.company != company:
+			frappe.throw(f"{source_type} {source_name} must belong to company {company}.")
 		receivable_account = get_party_account("Customer", source.customer, company) if is_order else source.debit_to
+		if not receivable_account:
+			frappe.throw(f"Could not determine the receivable account for {source_type} {source_name}.")
 		account_currency = frappe.db.get_value("Account", receivable_account, "account_currency")
 		amount_usd = flt(row.received_amt_usd, 2) + flt(row.bank_charges_deducted_usd, 2)
 		amount_inr = flt(row.received_amt_inr, 2) + flt(row.bank_charges_deducted_inr, 2)
 		amount = amount_inr if account_currency == currency else amount_usd
+		referenced_amount = flt(row.received_amt_inr, 2) if account_currency == currency else flt(row.received_amt_usd, 2)
+		bank_charge_amount = flt(row.bank_charges_deducted_inr, 2) if account_currency == currency else flt(row.bank_charges_deducted_usd, 2)
 		row_rate = flt(row.get(rate_field), 9)
 		if is_order and not row_rate:
 			row_rate = flt(source.conversion_rate, 9)
 		rate = 1 if account_currency == currency else row_rate
-		je.append("accounts", {
-			"account": receivable_account,
-			"account_currency": account_currency,
-			"exchange_rate": rate,
-			"party_type": "Customer",
-			"party": source.customer or doc.customer_name,
-			"reference_type": source_type,
-			"reference_name": source_name,
-			"credit_in_account_currency": amount,
-			"cost_center": receivable_template.cost_center,
-		})
+		if not rate:
+			frappe.throw(f"Exchange rate is required for {source_type} {source_name}.")
+		if referenced_amount:
+			je.append("accounts", {
+				"account": receivable_account,
+				"account_currency": account_currency,
+				"exchange_rate": rate,
+				"party_type": "Customer",
+				"party": source.customer or doc.customer_name,
+				"reference_type": source_type,
+				"reference_name": source_name,
+				"credit_in_account_currency": referenced_amount,
+				"cost_center": receivable_template.cost_center,
+			})
+		if bank_charge_amount:
+			je.append("accounts", {
+				"account": receivable_account,
+				"account_currency": account_currency,
+				"exchange_rate": rate,
+				"party_type": "Customer",
+				"party": source.customer or doc.customer_name,
+				"credit_in_account_currency": bank_charge_amount,
+				"cost_center": receivable_template.cost_center,
+			})
 		if account_currency == currency:
 			base_received += amount
 		else:
@@ -296,6 +315,9 @@ def create_eefc_conversion_journal_entry(doc):
 		charges_inr = flt(row.bank_charges_deducted_inr, 2)
 		if not rate:
 			frappe.throw(f"Exchange rate is missing for EEFC conversion from {row.journal_entry}.")
+		if charges_inr and not charges_account:
+			_, _, charges_account, _ = _invoice_template(company)
+		cost_center = eefc_account_row.cost_center or je.custom_cost_center or (charges_account.cost_center if charges_account else None)
 
 		remittance_currency = frappe.db.get_value("Account", remittance_account, "account_currency")
 		remittance_amount = converted_inr if remittance_currency == company_currency else converted_usd
@@ -304,24 +326,22 @@ def create_eefc_conversion_journal_entry(doc):
 			"account_currency": remittance_currency,
 			"exchange_rate": 1 if remittance_currency == company_currency else rate,
 			"debit_in_account_currency": remittance_amount,
-			"cost_center": eefc_account_row.cost_center or je.custom_cost_center,
+			"cost_center": cost_center,
 		})
 		je.append("accounts", {
 			"account": doc.account,
 			"account_currency": eefc_account_row.account_currency,
 			"exchange_rate": rate,
 			"credit_in_account_currency": converted_usd + charges_usd,
-			"cost_center": eefc_account_row.cost_center or je.custom_cost_center,
+			"cost_center": cost_center,
 		})
 		if charges_inr:
-			if not charges_account:
-				_, _, charges_account, _ = _invoice_template(company)
 			je.append("accounts", {
 				"account": charges_account.account,
 				"account_currency": charges_account.account_currency,
 				"exchange_rate": charges_account.exchange_rate,
 				"debit_in_account_currency": charges_inr,
-				"cost_center": charges_account.cost_center or je.custom_cost_center,
+				"cost_center": cost_center,
 			})
 
 	je.remark = "\n".join(
@@ -349,11 +369,20 @@ def create_currency_difference_journal_entry(doc):
 
 	company_currency = frappe.db.get_value("Company", company, "default_currency")
 	for row, side in ((debit, "debit"), (credit, "credit")):
-		currency = frappe.db.get_value("Account", row.account, "account_currency")
+		account = row.account
+		if side == "debit":
+			account = frappe.db.get_value(
+				"Account",
+				{"account_name": "CURRENCY RATE DIFFERENCE", "company": company, "is_group": 0},
+				"name",
+			)
+			if not account:
+				frappe.throw(f"Account CURRENCY RATE DIFFERENCE - {company} not found.")
+		currency = frappe.db.get_value("Account", account, "account_currency")
 		rate = flt(row.exchange_rate or 1, 9)
 		value = amount if currency == company_currency else amount / rate
 		je.append("accounts", {
-			"account": row.account,
+			"account": account,
 			"account_currency": currency,
 			"exchange_rate": 1 if currency == company_currency else rate,
 			"debit_in_account_currency": value if side == "debit" else 0,
@@ -387,10 +416,19 @@ def _order_template(company):
 
 def _currency_template(company):
 	for name in _templates(company):
+		if frappe.db.get_value("Journal Entry", name, "custom_disposal_declaration_id"):
+			continue
 		template = frappe.get_doc("Journal Entry", name)
 		debits = [r for r in template.accounts if flt(r.debit_in_account_currency) > 0]
 		credits = [r for r in template.accounts if flt(r.credit_in_account_currency) > 0]
 		if len(debits) == len(credits) == 1:
+			if any(
+				frappe.db.get_value("Account", row.account, "account_type") in ("Receivable", "Payable")
+				for row in (debits[0], credits[0])
+			):
+				continue
+			if not debits[0].cost_center or not credits[0].cost_center:
+				continue
 			return template, debits[0], credits[0]
 	frappe.throw("No matching Currency Rate Diff Journal Entry template found.")
 
@@ -537,6 +575,7 @@ def get_available_eefc_journal_entries(doctype, txt, searchfield, start, page_le
 		   WHERE je.docstatus = 1
 		     AND jea.account = %(account)s
 		     AND IFNULL(jea.debit_in_account_currency, 0) > 0
+		     AND je.naming_series = 'E/REM/JV.FY./.#'
 		     AND je.name LIKE %(txt)s
 		   ORDER BY je.name
 		   LIMIT %(page_len)s OFFSET %(start)s""",
