@@ -378,6 +378,8 @@ def create_currency_difference_journal_entry(doc):
 			)
 			if not account:
 				frappe.throw(f"Account CURRENCY RATE DIFFERENCE - {company} not found.")
+		elif side == "credit":
+			account = "UNION BANK REMITTANCE ACCOUNT - NFPL - NFPL"
 		currency = frappe.db.get_value("Account", account, "account_currency")
 		rate = flt(row.exchange_rate or 1, 9)
 		value = amount if currency == company_currency else amount / rate
@@ -457,7 +459,7 @@ def _new_je(doc, company, marker, template=None):
 	je.company = company
 	je.posting_date = doc.voucher_date
 	je.multi_currency = 1
-	je.custom_cost_center = template.custom_cost_center if template else None
+	je.custom_cost_ccodenter = template.custom_cost_center if template else None
 	je.custom_disposal_declaration_id = doc.name
 	je.user_remark = marker
 	return je
