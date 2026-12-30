@@ -1,0 +1,102 @@
+{
+ "actions": [],
+ "allow_bulk_edit": 1,
+ "allow_rename": 1,
+ "creation": "2026-12-29 12:55:42.554479",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "fwc_booking__vh_no",
+  "booking_id",
+  "booked_amt_usd",
+  "column_break_rtod",
+  "available_balance_usd",
+  "cancel_amt_usd",
+  "booked_rate_inr",
+  "column_break_ldkk",
+  "settlement_rate_inr",
+  "settlement_rate_diff_amt_inr",
+  "bank_charges_inr"
+ ],
+ "fields": [
+  {
+   "fieldname": "fwc_booking__vh_no",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Fwc Booking  Vh. No",
+   "options": "Forward Booking"
+  },
+  {
+   "fieldname": "booking_id",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Booking ID"
+  },
+  {
+   "fieldname": "booked_amt_usd",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "Booked Amt USD"
+  },
+  {
+   "fieldname": "column_break_rtod",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "available_balance_usd",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "Available Balance USD"
+  },
+  {
+   "fieldname": "cancel_amt_usd",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "Cancel Amt USD"
+  },
+  {
+   "fieldname": "booked_rate_inr",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "Booked Rate INR"
+  },
+  {
+   "fieldname": "column_break_ldkk",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "settlement_rate_inr",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "Settlement Rate INR"
+  },
+  {
+   "fieldname": "settlement_rate_diff_amt_inr",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "Settlement Rate Diff. AMT. INR"
+  },
+  {
+   "fieldname": "bank_charges_inr",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "Bank Charges INR"
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "istable": 1,
+ "links": [],
+ "modified": "2026-12-29 13:00:34.339388",
+ "modified_by": "Administrator",
+ "module": "Export Sanpra",
+ "name": "FWC Cancellation Voucher",
+ "owner": "Administrator",
+ "permissions": [],
+ "row_format": "Dynamic",
+ "rows_threshold_for_grid_search": 20,
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": []
+}

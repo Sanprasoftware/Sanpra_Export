@@ -24,7 +24,12 @@ frappe.ui.form.on("Forward Booking", {
                 
             };
         });
-    }
+    },
+	refresh(frm) {
+		if (frm.doc.docstatus === 1) {
+			frm.add_custom_button("FB Cancellation");
+		}
+	},
 });
 
 frappe.ui.form.on("Forward Booking Child", {

@@ -1,5 +1,6 @@
 {
  "actions": [],
+ "allow_bulk_edit": 1,
  "allow_rename": 1,
  "autoname": "field:tolerance",
  "creation": "2026-04-02 14:11:15.318581",
@@ -12,6 +13,7 @@
   {
    "fieldname": "tolerance",
    "fieldtype": "Data",
+   "in_list_view": 1,
    "label": "Quality & Value Tolerance",
    "unique": 1
   }
@@ -19,10 +21,10 @@
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-04-02 14:12:17.843289",
+ "modified": "2026-12-30 17:37:10.964286",
  "modified_by": "Administrator",
  "module": "Export Sanpra",
- "name": "Qualty-Value  Tolerance",
+ "name": "Qualty-Value Tolerance",
  "naming_rule": "By fieldname",
  "owner": "Administrator",
  "permissions": [
@@ -35,6 +37,7 @@
    "read": 1,
    "report": 1,
    "role": "System Manager",
+   "select": 1,
    "share": 1,
    "write": 1
   }

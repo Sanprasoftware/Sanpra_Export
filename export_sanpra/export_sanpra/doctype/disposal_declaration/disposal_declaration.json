@@ -16,9 +16,9 @@
   "naming_series",
   "amount",
   "customer_name",
+  "account",
   "bill_referance_no",
   "bank_referance_no",
-  "account",
   "section_break_qbve",
   "transaction_in_accounts",
   "section_break_cxjl",
@@ -180,7 +180,7 @@
    "depends_on": "eval:doc.conversion_type==\"EEFC Transfer\"",
    "fieldname": "account",
    "fieldtype": "Link",
-   "label": "Account",
+   "label": "EEFC Account",
    "options": "Account"
   },
   {
@@ -200,7 +200,7 @@
    "link_fieldname": "custom_disposal_declaration_id"
   }
  ],
- "modified": "2026-12-10 17:49:46.110191",
+ "modified": "2026-12-21 17:36:36.855101",
  "modified_by": "Administrator",
  "module": "Export Sanpra",
  "name": "Disposal Declaration",

@@ -1,0 +1,155 @@
+{
+ "actions": [],
+ "allow_bulk_edit": 1,
+ "allow_rename": 1,
+ "autoname": "naming_series:",
+ "creation": "2026-12-29 16:15:17.633207",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "section_break_bfdb",
+  "posting_date",
+  "voucher_no",
+  "charges_drcr_bank_account",
+  "naming_series",
+  "column_break_tiny",
+  "settlement_date",
+  "booking_bank",
+  "bank_settlement_ref_no",
+  "amended_from",
+  "section_break_xlmd",
+  "fwc_cancellation_voucher",
+  "section_break_otal",
+  "total_settlement_rate_diff_amt_inr",
+  "column_break_ympe",
+  "total_bank_charges_inr",
+  "column_break_iitf",
+  "total_settlement_charges"
+ ],
+ "fields": [
+  {
+   "fieldname": "section_break_bfdb",
+   "fieldtype": "Section Break",
+   "label": "Cancellation Details"
+  },
+  {
+   "fieldname": "amended_from",
+   "fieldtype": "Link",
+   "label": "Amended From",
+   "no_copy": 1,
+   "options": "FW Booking Cancellation Voucher",
+   "print_hide": 1,
+   "read_only": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "posting_date",
+   "fieldtype": "Date",
+   "label": "Posting Date"
+  },
+  {
+   "fieldname": "voucher_no",
+   "fieldtype": "Link",
+   "label": "Voucher No",
+   "options": "Forward Booking"
+  },
+  {
+   "fieldname": "charges_drcr_bank_account",
+   "fieldtype": "Link",
+   "label": "Charges Dr/Cr Bank Account",
+   "options": "Account"
+  },
+  {
+   "fieldname": "column_break_tiny",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "settlement_date",
+   "fieldtype": "Date",
+   "label": "Settlement Date"
+  },
+  {
+   "fieldname": "booking_bank",
+   "fieldtype": "Link",
+   "label": "Booking Bank",
+   "options": "Bank"
+  },
+  {
+   "fieldname": "bank_settlement_ref_no",
+   "fieldtype": "Date",
+   "label": "Bank Settlement Ref. No"
+  },
+  {
+   "fieldname": "section_break_xlmd",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "fwc_cancellation_voucher",
+   "fieldtype": "Table",
+   "label": "FWC Cancellation Voucher",
+   "options": "FWC Cancellation Voucher"
+  },
+  {
+   "fieldname": "section_break_otal",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "total_settlement_rate_diff_amt_inr",
+   "fieldtype": "Float",
+   "label": "Total Settlement Rate Diff. AMT. INR"
+  },
+  {
+   "fieldname": "column_break_ympe",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "total_bank_charges_inr",
+   "fieldtype": "Float",
+   "label": "Total Bank Charges INR"
+  },
+  {
+   "fieldname": "column_break_iitf",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "total_settlement_charges",
+   "fieldtype": "Float",
+   "label": "Total Settlement Charges"
+  },
+  {
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "label": "Naming Series",
+   "options": "FW-CAN-.YYYY.-####"
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "is_submittable": 1,
+ "links": [],
+ "modified": "2026-12-29 18:14:43.536036",
+ "modified_by": "Administrator",
+ "module": "Export Sanpra",
+ "name": "FW Booking Cancellation Voucher",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "submit": 1,
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "rows_threshold_for_grid_search": 20,
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": []
+}

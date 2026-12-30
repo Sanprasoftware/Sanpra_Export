@@ -443,7 +443,7 @@
    "name": "Purchase Order-custom_quality__value_tolerance",
    "no_copy": 0,
    "non_negative": 0,
-   "options": "Qualty-Value  Tolerance",
+   "options": "Qualty-Value Tolerance",
    "owner": "Administrator",
    "permlevel": 0,
    "placeholder": null,
